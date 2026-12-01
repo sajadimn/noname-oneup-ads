@@ -8,6 +8,17 @@ public abstract class BaseAds : MonoBehaviour
     protected string interstitialAdId;
     protected List<string> nativeAdId = new List<string>();
     protected string bannerAdId;
+    private readonly Dictionary<AdsFormat, AdsImpressionData> impressionData = new Dictionary<AdsFormat, AdsImpressionData>();
+
+    public AdsImpressionData GetImpressionData(AdsFormat format)
+    {
+        return impressionData.TryGetValue(format, out AdsImpressionData data) ? data : null;
+    }
+
+    protected void SetImpressionData(AdsFormat format, AdsImpressionData data)
+    {
+        impressionData[format] = data;
+    }
 
     public abstract void Init(BaseAdsConfig config);
     public virtual void InitializeAds() { }

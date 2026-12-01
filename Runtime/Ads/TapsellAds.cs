@@ -8,6 +8,18 @@ using UnityEngine;
 
 public class TapsellAds : BaseAds
 {
+    private const string AdPlatform = "tapsell";
+    private const string AdCurrency = "IRR";
+    private const double AdRevenue = 0;
+    private const string RewardedFormat = "REWARDED";
+    private const string InterstitialFormat = "INTER";
+    private const string BannerFormat = "BANNER";
+
+    public static AdsImpressionData CreateImpressionData(string adUnit, string format)
+    {
+        return new AdsImpressionData(AdPlatform, AdPlatform, adUnit, format, AdRevenue, AdCurrency);
+    }
+
     private bool isInitialized = false;
     private TapsellAdsConfig config;
     protected BannerPosition bannerAdPosition = BannerPosition.Bottom;
@@ -48,6 +60,7 @@ public class TapsellAds : BaseAds
             adId =>
             {
                 rewardedAdId = adId;
+                SetImpressionData(AdsFormat.Rewarded, CreateImpressionData(config.mediationKeys.REWARDED, RewardedFormat));
                 Debug.Log("TapsellAds - RewardedAdRequest - RequestSuccess");
                 onSuccess?.Invoke();
             },
@@ -124,6 +137,7 @@ public class TapsellAds : BaseAds
             adId =>
             {
                 interstitialAdId = adId;
+                SetImpressionData(AdsFormat.Interstitial, CreateImpressionData(config.mediationKeys.INTERSTITIAL, InterstitialFormat));
                 Debug.Log("TapsellAds - InterstitialAdRequest -  RequestSuccess");
                 onSuccess?.Invoke();
             },
@@ -319,6 +333,7 @@ public class TapsellAds : BaseAds
             adId =>
             {
                 bannerAdId = adId;
+                SetImpressionData(AdsFormat.Banner, CreateImpressionData(config.mediationKeys.BANNER, BannerFormat));
                 Debug.Log("TapsellAds - BannerAdRequest - RequestSuccess");
                 onSuccess?.Invoke();
             },

@@ -17,6 +17,35 @@ public class AdsTypeConfig
 }
 
 [Serializable]
+public enum AdsFormat
+{
+    Rewarded,
+    Interstitial,
+    Banner,
+}
+
+public class AdsImpressionData
+{
+    public string Platform { get; }
+    public string Network { get; }
+    public string AdUnit { get; }
+    public string Format { get; }
+    public double Revenue { get; }
+    public string Currency { get; }
+
+    public AdsImpressionData(string platform, string network, string adUnit, string format, double revenue,
+        string currency)
+    {
+        Platform = platform ?? string.Empty;
+        Network = network ?? string.Empty;
+        AdUnit = adUnit ?? string.Empty;
+        Format = format ?? string.Empty;
+        Revenue = revenue;
+        Currency = currency ?? string.Empty;
+    }
+}
+
+[Serializable]
 public enum ShowAdsState
 {
     Completed,

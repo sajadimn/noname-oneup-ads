@@ -4,6 +4,8 @@ using UnityEngine;
 
 public class ApplovinAds : BaseAds
 {
+    private const string AdPlatform = "applovin";
+    private const string AdCurrency = "USD";
     private bool isInitialized = false;
     private ApplovinAdsConfig config;
     private MaxSdkBase.SdkConfiguration sdkConfiguration;
@@ -52,6 +54,12 @@ public class ApplovinAds : BaseAds
         Debug.Log("ApplovinAds - Initialized");
     }
 
+    public static AdsImpressionData CreateImpressionData(MaxSdkBase.AdInfo adInfo)
+    {
+        return new AdsImpressionData(AdPlatform, adInfo.NetworkName, adInfo.AdUnitIdentifier, adInfo.AdFormat,
+            adInfo.Revenue, AdCurrency);
+    }
+
     private void SetAdsEvents()
     {
         MaxSdkCallbacks.AppOpen.OnAdHiddenEvent += OnAppOpenDismissedEvent;
@@ -71,6 +79,7 @@ public class ApplovinAds : BaseAds
         MaxSdkCallbacks.Interstitial.OnAdClickedEvent += OnInterstitialClickedEvent;
         MaxSdkCallbacks.Interstitial.OnAdHiddenEvent += OnInterstitialHiddenEvent;
         MaxSdkCallbacks.Interstitial.OnAdDisplayFailedEvent += OnInterstitialAdFailedToDisplayEvent;
+        MaxSdkCallbacks.Interstitial.OnAdRevenuePaidEvent += OnInterstitialAdRevenuePaidEvent;
 
         MaxSdkCallbacks.Banner.OnAdLoadedEvent += OnBannerAdLoadedEvent;
         MaxSdkCallbacks.Banner.OnAdLoadFailedEvent += OnBannerAdLoadFailedEvent;
@@ -101,6 +110,7 @@ public class ApplovinAds : BaseAds
         MaxSdkCallbacks.Interstitial.OnAdClickedEvent -= OnInterstitialClickedEvent;
         MaxSdkCallbacks.Interstitial.OnAdHiddenEvent -= OnInterstitialHiddenEvent;
         MaxSdkCallbacks.Interstitial.OnAdDisplayFailedEvent -= OnInterstitialAdFailedToDisplayEvent;
+        MaxSdkCallbacks.Interstitial.OnAdRevenuePaidEvent -= OnInterstitialAdRevenuePaidEvent;
 
         MaxSdkCallbacks.Banner.OnAdLoadedEvent -= OnBannerAdLoadedEvent;
         MaxSdkCallbacks.Banner.OnAdLoadFailedEvent -= OnBannerAdLoadFailedEvent;
@@ -204,6 +214,7 @@ public class ApplovinAds : BaseAds
     private void OnRewardedAdLoadedEvent(string adId, MaxSdkBase.AdInfo adInfo)
     {
         Debug.Log("ApplovinAds - OnRewardedAdLoadedEvent - AdInfo: " + adInfo);
+        SetImpressionData(AdsFormat.Rewarded, CreateImpressionData(adInfo));
         rewardedRetryAttempt = 0;
         rewardedAdId = adId;
         RewardedAdLoadOnSuccess?.Invoke();
@@ -228,6 +239,7 @@ public class ApplovinAds : BaseAds
     private void OnRewardedAdDisplayedEvent(string adId, MaxSdkBase.AdInfo adInfo)
     {
         Debug.Log("ApplovinAds - OnRewardedAdDisplayedEvent - AdInfo: " + adInfo);
+        SetImpressionData(AdsFormat.Rewarded, CreateImpressionData(adInfo));
         rewardedAdId = adId;
         RewardedAdShowOnImpression?.Invoke();
     }
@@ -235,6 +247,7 @@ public class ApplovinAds : BaseAds
     private void OnRewardedAdClickedEvent(string adId, MaxSdkBase.AdInfo adInfo)
     {
         Debug.Log("ApplovinAds - OnRewardedAdClickedEvent - AdInfo: " + adInfo);
+        SetImpressionData(AdsFormat.Rewarded, CreateImpressionData(adInfo));
         rewardedAdId = adId;
         RewardedAdShowOnClicked?.Invoke();
     }
@@ -242,12 +255,14 @@ public class ApplovinAds : BaseAds
     private void OnRewardedAdRevenuePaidEvent(string adId, MaxSdkBase.AdInfo adInfo)
     {
         Debug.Log("ApplovinAds - OnRewardedAdRevenuePaidEvent - AdInfo: " + adInfo);
+        SetImpressionData(AdsFormat.Rewarded, CreateImpressionData(adInfo));
         rewardedAdId = adId;
     }
 
     private void OnRewardedAdHiddenEvent(string adId, MaxSdkBase.AdInfo adInfo)
     {
         Debug.Log("ApplovinAds - OnRewardedAdHiddenEvent - AdInfo: " + adInfo);
+        SetImpressionData(AdsFormat.Rewarded, CreateImpressionData(adInfo));
         rewardedAdId = string.Empty;
         RewardedAdShowOnClosed?.Invoke(ShowAdsState.Skipped);
     }
@@ -255,6 +270,7 @@ public class ApplovinAds : BaseAds
     private void OnRewardedAdFailedToDisplayEvent(string adId, MaxSdkBase.ErrorInfo errorInfo, MaxSdkBase.AdInfo adInfo)
     {
         Debug.Log("ApplovinAds - OnRewardedAdFailedToDisplayEvent - AdInfo: " + adInfo + " - ErrorInfo: " + errorInfo);
+        SetImpressionData(AdsFormat.Rewarded, CreateImpressionData(adInfo));
         rewardedAdId = string.Empty;
         RewardedAdShowOnFailed?.Invoke();
     }
@@ -262,6 +278,7 @@ public class ApplovinAds : BaseAds
     private void OnRewardedAdReceivedRewardEvent(string adId, MaxSdkBase.Reward reward, MaxSdkBase.AdInfo adInfo)
     {
         Debug.Log("ApplovinAds - OnRewardedAdReceivedRewardEvent - AdInfo: " + adInfo);
+        SetImpressionData(AdsFormat.Rewarded, CreateImpressionData(adInfo));
         rewardedAdId = adId;
         RewardedAdShowOnClosed = null;
         RewardedAdShowOnRewarded?.Invoke();
@@ -330,6 +347,7 @@ public class ApplovinAds : BaseAds
     private void OnInterstitialLoadedEvent(string adId, MaxSdkBase.AdInfo adInfo)
     {
         Debug.Log("ApplovinAds - OnInterstitialLoadedEvent - AdInfo: " + adInfo);
+        SetImpressionData(AdsFormat.Interstitial, CreateImpressionData(adInfo));
         interstitialRetryAttempt = 0;
         interstitialAdId = adId;
         InterstitialAdLoadOnSuccess?.Invoke();
@@ -354,6 +372,7 @@ public class ApplovinAds : BaseAds
     private void OnInterstitialDisplayedEvent(string adId, MaxSdkBase.AdInfo adInfo)
     {
         Debug.Log("ApplovinAds - OnInterstitialDisplayedEvent - AdInfo: " + adInfo);
+        SetImpressionData(AdsFormat.Interstitial, CreateImpressionData(adInfo));
         interstitialAdId = adId;
         InterstitialAdShowOnImpression?.Invoke();
     }
@@ -361,6 +380,7 @@ public class ApplovinAds : BaseAds
     private void OnInterstitialClickedEvent(string adId, MaxSdkBase.AdInfo adInfo)
     {
         Debug.Log("ApplovinAds - OnInterstitialClickedEvent - AdInfo: " + adInfo);
+        SetImpressionData(AdsFormat.Interstitial, CreateImpressionData(adInfo));
         interstitialAdId = adId;
         InterstitialAdShowOnClicked?.Invoke();
     }
@@ -368,6 +388,7 @@ public class ApplovinAds : BaseAds
     private void OnInterstitialHiddenEvent(string adId, MaxSdkBase.AdInfo adInfo)
     {
         Debug.Log("ApplovinAds - OnInterstitialHiddenEvent - AdInfo: " + adInfo);
+        SetImpressionData(AdsFormat.Interstitial, CreateImpressionData(adInfo));
         interstitialAdId = string.Empty;
         InterstitialAdShowOnClosed?.Invoke(ShowAdsState.Completed);
     }
@@ -377,8 +398,15 @@ public class ApplovinAds : BaseAds
     {
         Debug.Log("ApplovinAds - OnInterstitialAdFailedToDisplayEvent - AdInfo: " + adInfo + " - ErrorInfo: " +
                   errorInfo);
+        SetImpressionData(AdsFormat.Interstitial, CreateImpressionData(adInfo));
         interstitialAdId = string.Empty;
         InterstitialAdShowOnFailed?.Invoke();
+    }
+
+    private void OnInterstitialAdRevenuePaidEvent(string adId, MaxSdkBase.AdInfo adInfo)
+    {
+        Debug.Log("ApplovinAds - OnInterstitialAdRevenuePaidEvent - AdInfo: " + adInfo);
+        SetImpressionData(AdsFormat.Interstitial, CreateImpressionData(adInfo));
     }
 
     public override bool IsNativeBannerAdReady()
@@ -454,6 +482,7 @@ public class ApplovinAds : BaseAds
     private void OnBannerAdLoadedEvent(string adId, MaxSdkBase.AdInfo adInfo)
     {
         Debug.Log("ApplovinAds - OnBannerAdLoadedEvent - AdInfo: " + adInfo);
+        SetImpressionData(AdsFormat.Banner, CreateImpressionData(adInfo));
         bannerAdId = adId;
         BannerAdLoadOnSuccess?.Invoke();
     }
@@ -468,6 +497,7 @@ public class ApplovinAds : BaseAds
     private void OnBannerAdClickedEvent(string adId, MaxSdkBase.AdInfo adInfo)
     {
         Debug.Log("ApplovinAds - OnBannerAdClickedEvent - AdInfo: " + adInfo);
+        SetImpressionData(AdsFormat.Banner, CreateImpressionData(adInfo));
         bannerAdId = adId;
         BannerAdShowOnClicked?.Invoke();
     }
@@ -475,18 +505,21 @@ public class ApplovinAds : BaseAds
     private void OnBannerAdCollapsedEvent(string adId, MaxSdkBase.AdInfo adInfo)
     {
         Debug.Log("ApplovinAds - OnBannerAdCollapsedEvent - AdInfo: " + adInfo);
+        SetImpressionData(AdsFormat.Banner, CreateImpressionData(adInfo));
         bannerAdId = adId;
     }
 
     private void OnBannerAdExpandedEvent(string adId, MaxSdkBase.AdInfo adInfo)
     {
         Debug.Log("ApplovinAds - OnBannerAdExpandedEvent - AdInfo: " + adInfo);
+        SetImpressionData(AdsFormat.Banner, CreateImpressionData(adInfo));
         bannerAdId = adId;
     }
 
     private void OnBannerAdRevenuePaidEvent(string adId, MaxSdkBase.AdInfo adInfo)
     {
         Debug.Log("ApplovinAds - OnBannerAdRevenuePaidEvent - AdInfo: " + adInfo);
+        SetImpressionData(AdsFormat.Banner, CreateImpressionData(adInfo));
         bannerAdId = adId;
     }
 

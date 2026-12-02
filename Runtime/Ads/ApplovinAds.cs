@@ -255,7 +255,7 @@ public class ApplovinAds : BaseAds
     private void OnRewardedAdRevenuePaidEvent(string adId, MaxSdkBase.AdInfo adInfo)
     {
         Debug.Log("ApplovinAds - OnRewardedAdRevenuePaidEvent - AdInfo: " + adInfo);
-        SetImpressionData(AdsFormat.Rewarded, CreateImpressionData(adInfo));
+        SendImpression(AdsFormat.Rewarded, CreateImpressionData(adInfo));
         rewardedAdId = adId;
     }
 
@@ -406,7 +406,7 @@ public class ApplovinAds : BaseAds
     private void OnInterstitialAdRevenuePaidEvent(string adId, MaxSdkBase.AdInfo adInfo)
     {
         Debug.Log("ApplovinAds - OnInterstitialAdRevenuePaidEvent - AdInfo: " + adInfo);
-        SetImpressionData(AdsFormat.Interstitial, CreateImpressionData(adInfo));
+        SendImpression(AdsFormat.Interstitial, CreateImpressionData(adInfo));
     }
 
     public override bool IsNativeBannerAdReady()
@@ -519,7 +519,7 @@ public class ApplovinAds : BaseAds
     private void OnBannerAdRevenuePaidEvent(string adId, MaxSdkBase.AdInfo adInfo)
     {
         Debug.Log("ApplovinAds - OnBannerAdRevenuePaidEvent - AdInfo: " + adInfo);
-        SetImpressionData(AdsFormat.Banner, CreateImpressionData(adInfo));
+        SendImpression(AdsFormat.Banner, CreateImpressionData(adInfo));
         bannerAdId = adId;
     }
 

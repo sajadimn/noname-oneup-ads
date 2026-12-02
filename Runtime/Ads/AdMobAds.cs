@@ -30,7 +30,11 @@ public class AdMobAds : BaseAds
         ResponseInfo responseInfo, AdValue adValue)
     {
         string network = responseInfo?.GetLoadedAdapterResponseInfo()?.AdSourceName;
-        SetImpressionData(adsFormat, CreateImpressionData(network, adUnit, format, adValue?.Value ?? 0, adValue?.CurrencyCode));
+        AdsImpressionData data = CreateImpressionData(network, adUnit, format, adValue?.Value ?? 0, adValue?.CurrencyCode);
+        if (adValue == null)
+            SetImpressionData(adsFormat, data);
+        else
+            SendImpression(adsFormat, data);
     }
 
     public override void Init(BaseAdsConfig _config)
@@ -129,20 +133,18 @@ public class AdMobAds : BaseAds
         Debug.Log("AdMobAds - RewardedAdShow - Showing rewarded ad");
         bool rewardEarned = false;
         RewardedAd shownRewardedAd = rewardedAd;
-        var impressionGate = new AdPaidImpressionGate(onImpression);
 
         rewardedAd.OnAdPaid += (AdValue adValue) =>
         {
             Debug.Log("AdMobAds - RewardedAdShow - estimated to have earned money");
             SaveImpressionData(AdsFormat.Rewarded, RewardedFormat, shownRewardedAd.GetAdUnitID(),
                 shownRewardedAd.GetResponseInfo(), adValue);
-            impressionGate.Paid();
         };
 
         rewardedAd.OnAdImpressionRecorded += () =>
         {
             Debug.Log("AdMobAds - RewardedAdShow - impression is recorded for an ad");
-            impressionGate.Impression();
+            onImpression?.Invoke();
         };
 
         rewardedAd.OnAdClicked += () =>
@@ -159,7 +161,6 @@ public class AdMobAds : BaseAds
         rewardedAd.OnAdFullScreenContentClosed += () =>
         {
             Debug.Log($"AdMobAds - RewardedAdShow - ad closed. RewardEarned: {rewardEarned}");
-            impressionGate.Closed();
             onClosed?.Invoke(rewardEarned ? ShowAdsState.Completed : ShowAdsState.Skipped);
             RewardedAdDestroy();
         };
@@ -262,19 +263,17 @@ public class AdMobAds : BaseAds
         }
 
         InterstitialAd shownInterstitialAd = interstitialAd;
-        var impressionGate = new AdPaidImpressionGate(onImpression);
 
         interstitialAd.OnAdPaid += (AdValue adValue) =>
         {
             Debug.Log("AdMobAds - InterstitialAdShow - estimated to have earned money");
             SaveImpressionData(AdsFormat.Interstitial, InterstitialFormat,
                 shownInterstitialAd.GetAdUnitID(), shownInterstitialAd.GetResponseInfo(), adValue);
-            impressionGate.Paid();
         };
         interstitialAd.OnAdImpressionRecorded += () =>
         {
             Debug.Log("AdMobAds - InterstitialAdShow - impression is recorded for an ad");
-            impressionGate.Impression();
+            onImpression?.Invoke();
         };
         interstitialAd.OnAdClicked += () =>
         {
@@ -288,7 +287,6 @@ public class AdMobAds : BaseAds
         interstitialAd.OnAdFullScreenContentClosed += () =>
         {
             Debug.Log("AdMobAds - InterstitialAdShow - ad closed full screen content");
-            impressionGate.Closed();
             onClosed?.Invoke(ShowAdsState.Completed);
             InterstitialAdDestroy();
         };

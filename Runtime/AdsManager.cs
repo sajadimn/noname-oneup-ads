@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -6,6 +7,8 @@ public class AdsManager : MonoSingleton<AdsManager>
     public bool isDevelop = false;
     public List<AdsTypeConfig> adsTypeConfig = new List<AdsTypeConfig>();
     private BaseAds currentAds;
+
+    public event Action<AdsFormat, AdsImpressionData> OnAdImpression;
 
 
     protected override void OnCreateSingleton()
@@ -54,7 +57,7 @@ public class AdsManager : MonoSingleton<AdsManager>
         tapsellAds.gameObject.name = "Tapsell";
         BaseAdsConfig adsConfig = GetConfig(AdsType.Tapsell);
         tapsellAds.Init(adsConfig);
-        currentAds = tapsellAds;
+        SetCurrentAds(tapsellAds);
 #else
         Debug.LogWarning("AdsManager - Tapsell SDK is not installed.");
 #endif
@@ -68,7 +71,7 @@ public class AdsManager : MonoSingleton<AdsManager>
         applovinAds.gameObject.name = "Applovin";
         BaseAdsConfig adsConfig = GetConfig(AdsType.Applovin);
         applovinAds.Init(adsConfig);
-        currentAds = applovinAds;
+        SetCurrentAds(applovinAds);
 #else
         Debug.LogWarning("AdsManager - Applovin SDK is not installed.");
 #endif
@@ -82,7 +85,7 @@ public class AdsManager : MonoSingleton<AdsManager>
         adMobAds.gameObject.name = "AdMob";
         BaseAdsConfig adsConfig = GetConfig(AdsType.AdMob);
         adMobAds.Init(adsConfig);
-        currentAds = adMobAds;
+        SetCurrentAds(adMobAds);
 #else
         Debug.LogWarning("AdsManager - AdMob SDK is not installed.");
 #endif
@@ -95,6 +98,12 @@ public class AdsManager : MonoSingleton<AdsManager>
             return linkedConfig.config;
 
         return Resources.Load<BaseAdsConfig>(AdsConfigPaths.GetResourcePath(type));
+    }
+
+    private void SetCurrentAds(BaseAds ads)
+    {
+        currentAds = ads;
+        currentAds.OnAdImpression += (format, data) => OnAdImpression?.Invoke(format, data);
     }
 
     public BaseAds GetCurrentAds()

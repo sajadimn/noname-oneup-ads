@@ -10,6 +10,8 @@ public abstract class BaseAds : MonoBehaviour
     protected string bannerAdId;
     private readonly Dictionary<AdsFormat, AdsImpressionData> impressionData = new Dictionary<AdsFormat, AdsImpressionData>();
 
+    public event Action<AdsFormat, AdsImpressionData> OnAdImpression;
+
     public AdsImpressionData GetImpressionData(AdsFormat format)
     {
         return impressionData.TryGetValue(format, out AdsImpressionData data) ? data : null;
@@ -18,6 +20,12 @@ public abstract class BaseAds : MonoBehaviour
     protected void SetImpressionData(AdsFormat format, AdsImpressionData data)
     {
         impressionData[format] = data;
+    }
+
+    protected void SendImpression(AdsFormat format, AdsImpressionData data)
+    {
+        SetImpressionData(format, data);
+        OnAdImpression?.Invoke(format, data);
     }
 
     public abstract void Init(BaseAdsConfig config);

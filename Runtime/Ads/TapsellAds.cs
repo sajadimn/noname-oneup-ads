@@ -20,6 +20,11 @@ public class TapsellAds : BaseAds
         return new AdsImpressionData(AdPlatform, AdPlatform, adUnit, format, AdRevenue, AdCurrency);
     }
 
+    private void SendTapsellImpression(AdsFormat adsFormat, string adUnit, string format)
+    {
+        SendImpression(adsFormat, GetImpressionData(adsFormat) ?? CreateImpressionData(adUnit, format));
+    }
+
     private bool isInitialized = false;
     private TapsellAdsConfig config;
     protected BannerPosition bannerAdPosition = BannerPosition.Bottom;
@@ -93,6 +98,7 @@ public class TapsellAds : BaseAds
             () =>
             {
                 Debug.Log("TapsellAds - RewardedAdShow - OnImpression");
+                SendTapsellImpression(AdsFormat.Rewarded, config.mediationKeys.REWARDED, RewardedFormat);
                 onImpression?.Invoke();
             },
             () =>
@@ -170,6 +176,7 @@ public class TapsellAds : BaseAds
             () =>
             {
                 Debug.Log("TapsellAds - InterstitialAdShow - OnImpression");
+                SendTapsellImpression(AdsFormat.Interstitial, config.mediationKeys.INTERSTITIAL, InterstitialFormat);
                 onImpression?.Invoke();
             },
             () =>
@@ -364,6 +371,7 @@ public class TapsellAds : BaseAds
             () =>
             {
                 Debug.Log("TapsellAds - BannerAdShow - OnImpression");
+                SendTapsellImpression(AdsFormat.Banner, config.mediationKeys.BANNER, BannerFormat);
                 onImpression?.Invoke();
             },
             () =>

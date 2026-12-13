@@ -7,6 +7,7 @@ public class ApplovinAds : BaseAds
     private const string AdPlatform = "applovin";
     private const string AdCurrency = "USD";
     private bool isInitialized = false;
+    private bool personalizedAdsLimited;
     private ApplovinAdsConfig config;
     private MaxSdkBase.SdkConfiguration sdkConfiguration;
     private bool appOpenAdState = false;
@@ -42,8 +43,28 @@ public class ApplovinAds : BaseAds
     public override void InitializeAds()
     {
         base.InitializeAds();
+        SetPersonalizedAdsAllowed(GoogleConsentManager.PersonalizedAdsAllowed);
         MaxSdkCallbacks.OnSdkInitializedEvent += OnInitializedSdk;
         MaxSdk.InitializeSdk();
+    }
+
+    public override void SetPersonalizedAdsAllowed(bool allowed)
+    {
+        if (allowed && !personalizedAdsLimited)
+            return;
+
+        personalizedAdsLimited = !allowed;
+        MaxSdk.SetHasUserConsent(allowed && CanRequestAds());
+        MaxSdk.SetDoNotSell(!allowed);
+    }
+
+    private static bool CanRequestAds()
+    {
+#if ONEUP_ADMOB
+        return GoogleMobileAds.Ump.Api.ConsentInformation.CanRequestAds();
+#else
+        return true;
+#endif
     }
 
     private void OnInitializedSdk(MaxSdkBase.SdkConfiguration configuration)

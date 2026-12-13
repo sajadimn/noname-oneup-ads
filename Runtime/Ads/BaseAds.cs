@@ -30,6 +30,7 @@ public abstract class BaseAds : MonoBehaviour
 
     public abstract void Init(BaseAdsConfig config);
     public virtual void InitializeAds() { }
+    public virtual void SetPersonalizedAdsAllowed(bool allowed) { }
 
     public abstract void RewardedAdRequest(Action onSuccess, Action onFailure);
 

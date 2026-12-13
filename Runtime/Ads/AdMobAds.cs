@@ -46,6 +46,7 @@ public class AdMobAds : BaseAds
     public override void InitializeAds()
     {
         base.InitializeAds();
+        SetPersonalizedAdsAllowed(GoogleConsentManager.PersonalizedAdsAllowed);
         MobileAds.Initialize((InitializationStatus status) =>
         {
             if (status == null)
@@ -57,6 +58,14 @@ public class AdMobAds : BaseAds
             initializationStatus = status;
             isInitialized = true;
             Debug.Log("AdMobAds - Initialized");
+        });
+    }
+
+    public override void SetPersonalizedAdsAllowed(bool allowed)
+    {
+        MobileAds.SetRequestConfiguration(new RequestConfiguration
+        {
+            TagForUnderAgeOfConsent = allowed ? TagForUnderAgeOfConsent.Unspecified : TagForUnderAgeOfConsent.True
         });
     }
 

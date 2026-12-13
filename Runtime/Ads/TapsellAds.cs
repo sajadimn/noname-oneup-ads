@@ -44,10 +44,16 @@ public class TapsellAds : BaseAds
     public override void Init(BaseAdsConfig _config)
     {
         config = _config as TapsellAdsConfig;
+        SetPersonalizedAdsAllowed(GoogleConsentManager.PersonalizedAdsAllowed);
         isInitialized = true;
         Debug.Log("TapsellAds - Initialized");
     }
     
+    public override void SetPersonalizedAdsAllowed(bool allowed)
+    {
+        Tapsell.Mediation.Tapsell.SetUserConsent(allowed);
+    }
+
     public override bool IsRewardedAdReady()
     {
         return !string.IsNullOrEmpty(rewardedAdId);

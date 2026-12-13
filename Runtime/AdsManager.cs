@@ -13,7 +13,17 @@ public class AdsManager : MonoSingleton<AdsManager>
 
     protected override void OnCreateSingleton()
     {
-        
+        GoogleConsentManager.PersonalizedAdsAllowedChanged += OnPersonalizedAdsAllowedChanged;
+    }
+
+    protected override void OnDestroySingleton()
+    {
+        GoogleConsentManager.PersonalizedAdsAllowedChanged -= OnPersonalizedAdsAllowedChanged;
+    }
+
+    private void OnPersonalizedAdsAllowedChanged(bool allowed)
+    {
+        currentAds?.SetPersonalizedAdsAllowed(allowed);
     }
 
     public void Init(string market)

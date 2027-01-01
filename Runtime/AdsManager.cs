@@ -10,6 +10,18 @@ public class AdsManager : MonoSingleton<AdsManager>
 
     public event Action<AdsFormat, AdsImpressionData> OnAdImpression;
 
+    public static bool IsSupported
+    {
+        get
+        {
+#if UNITY_WEBGL && !UNITY_EDITOR
+            return false;
+#else
+            return true;
+#endif
+        }
+    }
+
 
     protected override void OnCreateSingleton()
     {
@@ -28,6 +40,12 @@ public class AdsManager : MonoSingleton<AdsManager>
 
     public void Init(string market)
     {
+        if (!IsSupported)
+        {
+            Debug.Log("AdsManager - Ads do not run in web builds.");
+            return;
+        }
+
         AdsRulesConfig rules = AdsRulesConfig.Load();
         if (isDevelop)
         {
